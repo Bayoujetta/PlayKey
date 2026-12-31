@@ -30,11 +30,25 @@ The first playback request may prompt you to allow PlayKey to control Spotify. Y
 
 ## Install and manage
 
-If a binary is available, download the PlayKey ZIP from [Releases](https://github.com/Bayoujetta/PlayKey/releases), unzip it, and move PlayKey.app to Applications. For a local build, follow the steps below.
+[Download PlayKey 1.0.0](https://github.com/Bayoujetta/PlayKey/releases/download/v1.0.0/PlayKey-1.0.0.zip) for Apple silicon and Intel Macs. Unzip the archive and move PlayKey.app to Applications. The [release](https://github.com/Bayoujetta/PlayKey/releases/tag/v1.0.0) includes a SHA-256 checksum. The app is signed with Developer ID and notarized by Apple.
+
+### Homebrew
+
+For a fresh install from [our Homebrew tap](https://github.com/Bayoujetta/homebrew-tap), run the following commands. Skip the trust command if your Homebrew version predates it.
+
+```sh
+brew tap bayoujetta/tap
+brew trust --cask bayoujetta/tap/playkey
+brew install --cask bayoujetta/tap/playkey
+```
+
+Use one installation method at a time. For a Homebrew installation, update with `brew upgrade --cask bayoujetta/tap/playkey` or remove with `brew uninstall --cask bayoujetta/tap/playkey`.
+
+### Login and menu bar
 
 - For automatic startup, add PlayKey under **System Settings → General → Login Items**.
 - **Hide Icon** keeps the current mode active. Open PlayKey again from Finder to restore the icon.
-- To uninstall, quit PlayKey, remove it from Login Items, and move PlayKey.app to the Trash. You can then reopen noTunes if desired.
+- To uninstall a manual copy, quit PlayKey, remove it from Login Items, and move PlayKey.app to the Trash. You can then reopen noTunes if desired.
 
 ## Build from source
 
