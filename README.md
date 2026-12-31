@@ -10,7 +10,7 @@ Quit noTunes before opening PlayKey. Click the menu bar icon with either mouse b
 | Spotify | Close Music and bring Spotify forward if installed. A second Play request starts playback. |
 | None (default) | Close Music without opening anything else. |
 
-The filled play circle identifies Spotify mode. Wait for Spotify to finish opening before pressing Play again. If macOS sends the second press to Music, PlayKey sends a Play command to the Spotify instance it opened. Allow PlayKey to control Spotify when prompted. You can change this in System Settings → Privacy & Security → Automation. Spotify needs a playable queue. Once Spotify owns the media keys, it handles pause and resume directly.
+Spotify mode uses a monochrome logo derived from the installed Spotify icon. It adapts to the menu bar background and falls back to a play circle if the logo is unavailable. Wait for Spotify to finish opening before pressing Play again. If macOS sends the second press to Music, PlayKey sends a Play command to the Spotify instance it opened. Allow PlayKey to control Spotify when prompted. You can change this in System Settings → Privacy & Security → Automation. Spotify needs a playable queue. Once Spotify owns the media keys, it handles pause and resume directly.
 
 Because PlayKey observes Music launches, manually opening Music again in this mode can also start Spotify playback.
 

@@ -83,13 +83,63 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .music: image = NSImage(named: "StatusBarButtonImage")
         case .none: image = NSImage(named: "StatusBarButtonImageActive")
         case .spotify:
-            image = NSImage(systemSymbolName: "play.circle.fill", accessibilityDescription: "Spotify")?
-                .withSymbolConfiguration(.init(pointSize: 16, weight: .medium))
+            image = Self.spotifyIcon
         }
         image?.isTemplate = true
         statusItem.button?.image = image
         statusItem.button?.title = image == nil ? "♫" : ""
         statusItem.button?.toolTip = "Play key: " + mode.rawValue.capitalized
+    }
+
+    static let spotifyIcon: NSImage? = {
+        #if !MISSING_SPOTIFY
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.spotify.client"),
+           let resource = Bundle(url: url)?.url(forResource: "AppIcon", withExtension: "icns"),
+           let icon = NSImage(contentsOf: resource), let logo = spotifyTemplate(from: icon) {
+            return logo
+        }
+        #endif
+        return NSImage(systemSymbolName: "play.circle.fill", accessibilityDescription: "Spotify")?
+                .withSymbolConfiguration(.init(pointSize: 16, weight: .medium))
+    }()
+
+    // Isolate the green disc from the installed artwork. The black waves become
+    // transparent so AppKit can tint the logo for the current menu bar.
+    static func spotifyTemplate(from icon: NSImage) -> NSImage? {
+        let n = 256
+        guard let data = icon.tiffRepresentation, let source = NSBitmapImageRep(data: data),
+              let mask = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: n, pixelsHigh: n,
+                  bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                  colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
+              let bytes = mask.bitmapData else { return nil }
+
+        var bounds = CGRect.null
+        var count = 0
+        for y in 0..<n {
+            for x in 0..<n {
+                guard let color = source.colorAt(x: x * source.pixelsWide / n,
+                                                  y: y * source.pixelsHigh / n)?.usingColorSpace(.sRGB)
+                    else { return nil }
+                let alpha = min(1, max(0, (color.greenComponent - color.redComponent - 0.06) / 0.66))
+                    * color.alphaComponent
+                if alpha > 0.5 {
+                    bounds = bounds.union(CGRect(x: x, y: y, width: 1, height: 1))
+                    count += 1
+                }
+                let pixel = bytes + y * mask.bytesPerRow + x * 4
+                pixel[0] = 0
+                pixel[1] = 0
+                pixel[2] = 0
+                pixel[3] = UInt8((alpha * 255).rounded())
+            }
+        }
+        // Fall back to the play symbol if Spotify changes its artwork.
+        guard count > n * n / 10, count < n * n / 2,
+              abs(bounds.width - bounds.height) < 10,
+              let logo = mask.cgImage?.cropping(to: bounds.insetBy(dx: -1, dy: -1)) else { return nil }
+        let image = NSImage(cgImage: logo, size: NSSize(width: 17, height: 17))
+        image.isTemplate = true
+        return image
     }
 
     @objc func selectMode(_ item: NSMenuItem) {
