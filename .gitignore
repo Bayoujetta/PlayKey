@@ -27,3 +27,8 @@ xcuserdata/
 ## Playgrounds
 timeline.xctimeline
 playground.xcworkspace
+# Upstream-only metadata and obsolete screenshots kept locally
+/.github/FUNDING.yml
+/screenshots/app-icon.png
+/screenshots/menubar-disabled.png
+/screenshots/menubar-enabled.png
