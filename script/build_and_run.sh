@@ -42,7 +42,7 @@ for image in PlayKey/Assets.xcassets/AppIcon.appiconset/*.png; do
   cp "$image" "build/AppIcon.iconset/icon_${size%%[.@]*}x$size"
 done
 iconutil -c icns build/AppIcon.iconset -o "$resources/AppIcon.icns"
-codesign --force --options runtime "$timestamp" --sign "$identity" "$app"
+codesign --force --entitlements PlayKey/PlayKey.entitlements --options runtime "$timestamp" --sign "$identity" "$app"
 codesign --verify --strict --verbose "$app"
 case "$mode" in
   run|--verify) open "$app" ;;

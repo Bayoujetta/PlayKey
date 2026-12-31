@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2021 Twisted Digital Ltd. All rights reserved.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>PlayKey asks Spotify to start playback when you press Play again after opening Spotify.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

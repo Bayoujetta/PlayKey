@@ -27,6 +27,9 @@ enum Mode: String, CaseIterable {
 #endif
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var openedPlayer: NSRunningApplication?
+    private var openingPlayer = false
+    private var sendingPlay = false
     private let defaults: UserDefaults
     private(set) var mode: Mode
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -75,7 +78,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for item in menu.items {
             item.state = (item.representedObject as? String) == mode.rawValue ? .on : .off
         }
-        let image = NSImage(named: mode == .music ? "StatusBarButtonImage" : "StatusBarButtonImageActive")
+        let image: NSImage?
+        switch mode {
+        case .music: image = NSImage(named: "StatusBarButtonImage")
+        case .none: image = NSImage(named: "StatusBarButtonImageActive")
+        case .spotify:
+            image = NSImage(systemSymbolName: "play.circle.fill", accessibilityDescription: "Spotify")?
+                .withSymbolConfiguration(.init(pointSize: 16, weight: .medium))
+        }
         image?.isTemplate = true
         statusItem.button?.image = image
         statusItem.button?.title = image == nil ? "♫" : ""
@@ -84,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func selectMode(_ item: NSMenuItem) {
         guard let raw = item.representedObject as? String, let choice = Mode(rawValue: raw) else { return }
+        if choice != .spotify { openedPlayer = nil }
         mode = choice
         defaults.set(raw, forKey: "mode")
         refreshMenu()
@@ -123,8 +134,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             #else
             let id = "com.spotify.client"
             #endif
+            guard !openingPlayer, !sendingPlay else { return }
+            if let player = openedPlayer, !player.isTerminated, player.bundleIdentifier == id {
+                startPlayback(pid: player.processIdentifier)
+                return
+            }
             guard let url = workspace.urlForApplication(withBundleIdentifier: id) else { return }
-            workspace.openApplication(at: url, configuration: .init(), completionHandler: nil)
+            openingPlayer = true
+            let configuration = NSWorkspace.OpenConfiguration()
+            configuration.activates = true
+            workspace.openApplication(at: url, configuration: configuration) { [weak self] player, _ in
+                DispatchQueue.main.async {
+                    self?.openingPlayer = false
+                    guard self?.mode == .spotify, let player, !player.isTerminated else { return }
+                    self?.openedPlayer = player
+                    player.activate(options: [.activateAllWindows])
+                }
+            }
         })
+    }
+
+    private func startPlayback(pid: pid_t) {
+        sendingPlay = true
+        // Spotify's scripting dictionary defines spfy/Play as resume, never toggle.
+        DispatchQueue.global(qos: .userInitiated).async {
+            let event = NSAppleEventDescriptor(eventClass: 0x73706679, eventID: 0x506C6179,
+                targetDescriptor: NSAppleEventDescriptor(processIdentifier: pid),
+                returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
+            do {
+                let reply = try event.sendEvent(options: [.waitForReply, .canInteract], timeout: 30)
+                let status = reply.paramDescriptor(forKeyword: keyErrorNumber)?.int32Value ?? 0
+                DispatchQueue.main.async { self.finishPlaybackRequest(status) }
+            } catch {
+                let status = Int32((error as NSError).code)
+                DispatchQueue.main.async { self.finishPlaybackRequest(status) }
+            }
+        }
+    }
+
+    private func finishPlaybackRequest(_ status: Int32) {
+        sendingPlay = false
+        guard status != 0, mode == .spotify else { return }
+        let alert = NSAlert()
+        alert.messageText = "Spotify couldn’t start playback"
+        alert.informativeText = status == -1743
+            ? "Allow PlayKey to control Spotify in System Settings → Privacy & Security → Automation."
+            : "Choose a track in Spotify and try again. Spotify returned error \(status)."
+        alert.runModal()
     }
 }
