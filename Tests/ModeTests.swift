@@ -20,18 +20,22 @@ struct ModeTests {
             _ = app.applicationShouldHandleReopen(NSApp, hasVisibleWindows: false)
             precondition(!defaults.bool(forKey: "hideIcon") && app.mode == mode)
             for id in ["com.apple.Music", "com.apple.iTunes", "com.spotify.client", "other"] {
-                for launching in [true, false] {
+                for event in PlayerEvent.allCases {
                     var events: [String] = []
-                    mode.handle(id, launching: launching, close: { events.append("close") },
+                    mode.handle(id, event: event, closeMusic: { events.append("close") },
+                                quitSpotify: { events.append("quitSpotify") },
                                 openSpotify: { events.append("open") })
                     var expected: [String] = []
                     if id.hasPrefix("com.apple.") && mode != .music {
-                        expected = mode == .spotify && launching ? ["close", "open"] : ["close"]
+                        expected = mode == .spotify && event == .willLaunch ? ["close", "open"] : ["close"]
                     }
-                    precondition(events == expected)
+                    if id == "com.spotify.client" && event == .menuSelection && [.music, .none].contains(mode) {
+                        expected = ["quitSpotify"]
+                    }
+                    precondition(events == expected, "\(mode) \(event) \(id) returned \(events)")
                 }
             }
         }
-        print("PASS: fallback, restored modes, checkmarks, hide/reopen, 24 routing cases")
+        print("PASS: fallback, restored modes, checkmarks, hide/reopen, 36 startup, menu and launch cases")
     }
 }

@@ -8,6 +8,10 @@
 
 import Cocoa
 
+enum PlayerEvent: CaseIterable {
+    case startup, menuSelection, willLaunch
+}
+
 enum Mode: String, CaseIterable {
     case music, spotify, none
 
@@ -15,10 +19,15 @@ enum Mode: String, CaseIterable {
         self = Mode(rawValue: defaults.string(forKey: "mode") ?? "") ?? .none
     }
 
-    func handle(_ id: String?, launching: Bool, close: () -> Void, openSpotify: () -> Void) {
+    func handle(_ id: String?, event: PlayerEvent, closeMusic: () -> Void,
+                quitSpotify: () -> Void, openSpotify: () -> Void) {
+        if id == "com.spotify.client" {
+            if event == .menuSelection && self != .spotify { quitSpotify() }
+            return
+        }
         guard self != .music, id == "com.apple.Music" || id == "com.apple.iTunes" else { return }
-        close()
-        if launching && self == .spotify { openSpotify() }
+        closeMusic()
+        if event == .willLaunch && self == .spotify { openSpotify() }
     }
 }
 
@@ -53,7 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(willLaunch(_:)),
             name: NSWorkspace.willLaunchApplicationNotification, object: nil)
-        applyToRunningApps()
+        applyToRunningApps(on: .startup)
     }
 
     func configureMenu() {
@@ -148,7 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mode = choice
         defaults.set(raw, forKey: "mode")
         refreshMenu()
-        applyToRunningApps()
+        applyToRunningApps(on: .menuSelection)
     }
 
     @objc func hideIcon() {
@@ -163,20 +172,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    private func applyToRunningApps() {
+    private func applyToRunningApps(on event: PlayerEvent) {
         for app in NSWorkspace.shared.runningApplications {
-            handle(app, launching: false)
+            handle(app, event: event)
         }
     }
 
     @objc private func willLaunch(_ note: Notification) {
         guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
-        handle(app, launching: true)
+        handle(app, event: .willLaunch)
     }
 
-    private func handle(_ app: NSRunningApplication, launching: Bool) {
-        mode.handle(app.bundleIdentifier, launching: launching, close: {
+    private func handle(_ app: NSRunningApplication, event: PlayerEvent) {
+        mode.handle(app.bundleIdentifier, event: event, closeMusic: {
             app.forceTerminate()
+        }, quitSpotify: {
+            // Let Spotify save its session. Never escalate to a forced quit.
+            app.terminate()
         }, openSpotify: {
             let workspace = NSWorkspace.shared
             #if MISSING_SPOTIFY
