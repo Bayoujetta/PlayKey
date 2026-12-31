@@ -89,7 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let image: NSImage?
         switch mode {
-        case .music: image = NSImage(named: "StatusBarButtonImage")
+        case .music: image = Self.musicNoteIcon
         case .none: image = Self.blockedNoteIcon
         case .spotify:
             image = Self.spotifyIcon
@@ -100,7 +100,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.button?.toolTip = "Play key: " + mode.rawValue.capitalized
     }
 
-    static let blockedNoteIcon: NSImage = {
+    static let musicNoteIcon = noteIcon(blocked: false)
+    static let blockedNoteIcon = noteIcon(blocked: true)
+
+    private static func noteIcon(blocked: Bool) -> NSImage {
         let image = NSImage(size: NSSize(width: 20, height: 20), flipped: true) { _ in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
             ctx.setFillColor(NSColor.black.cgColor)
@@ -120,24 +123,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ctx.addLine(to: CGPoint(x: 10.4, y: 13.1))
             ctx.fillPath()
 
-            // Clear a narrow gap so the slash stays distinct from the note.
-            func slash(_ width: CGFloat) {
-                ctx.setLineWidth(width)
-                ctx.move(to: CGPoint(x: 3.8, y: 3.8))
-                ctx.addLine(to: CGPoint(x: 16.2, y: 16.2))
-                ctx.strokePath()
+            if blocked {
+                // Clear a narrow gap so the slash stays distinct from the note.
+                func slash(_ width: CGFloat) {
+                    ctx.setLineWidth(width)
+                    ctx.move(to: CGPoint(x: 3.8, y: 3.8))
+                    ctx.addLine(to: CGPoint(x: 16.2, y: 16.2))
+                    ctx.strokePath()
+                }
+                ctx.setBlendMode(.clear)
+                slash(3.35)
+                ctx.setBlendMode(.normal)
+                slash(1.65)
             }
-            ctx.setBlendMode(.clear)
-            slash(3.35)
-            ctx.setBlendMode(.normal)
-            slash(1.65)
             ctx.setLineWidth(1.55)
             ctx.strokeEllipse(in: CGRect(x: 1.1, y: 1.1, width: 17.8, height: 17.8))
             return true
         }
         image.isTemplate = true
         return image
-    }()
+    }
 
     static let spotifyIcon: NSImage? = {
         #if !MISSING_SPOTIFY
