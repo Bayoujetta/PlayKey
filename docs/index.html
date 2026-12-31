@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayKey for Mac · Choose what the Play key opens</title>
+<meta name="description" content="Stop the Mac Play key from opening Apple Music, switch to Spotify, or keep Music as your player. A free, open-source menu bar app for Intel and Apple silicon.">
+<meta property="og:title" content="PlayKey for Mac">
+<meta property="og:description" content="Apple Music, Spotify, or nothing. Choose what your Play key opens.">
+<meta property="og:image" content="https://bayoujetta.github.io/PlayKey/assets/playkey.png">
+<link rel="icon" href="assets/playkey.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="brand" href="./"><img src="assets/playkey.png" alt="" width="52" height="52">PlayKey</a>
+<nav><a href="#install">Install</a><a href="https://github.com/Bayoujetta/PlayKey">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div class="intro">
+<p class="eyebrow">Free and open source · macOS 13+</p>
+<h1>What should <br>Play open?</h1>
+<p class="lead">Apple Music, Spotify, or nothing at all. Choose once in the menu bar. PlayKey remembers your choice when you restart your Mac.</p>
+<a class="button" href="https://github.com/Bayoujetta/PlayKey/releases/download/v1.0.0/PlayKey-1.0.0.zip"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download for Mac</a>
+<p class="meta">1.0.0 · Intel and Apple silicon · Notarized by Apple</p>
+</div>
+<div class="preview">
+<div class="label">Menu preview</div>
+<img id="menu" src="assets/none.png" width="250" height="240" alt="PlayKey menu with None selected">
+<div class="selector" role="group" aria-label="Preview a mode" hidden>
+<button data-mode="music" aria-pressed="false">Music</button>
+<button data-mode="spotify" aria-pressed="false">Spotify</button>
+<button data-mode="none" aria-pressed="true">None</button>
+</div>
+<p id="explain" aria-live="polite">Close both players when selected. Pressing Play with nothing active leaves both closed.</p>
+</div>
+</section>
+<section id="install">
+<div><p class="eyebrow">Getting started</p><h2>Install PlayKey</h2>
+<p><strong>Save your edits in Music first.</strong> PlayKey starts in None mode and immediately force-quits Music if it’s open.</p>
+<p>Unzip the download, move PlayKey to Applications, and open it. Click the menu bar icon to select a mode.</p>
+<p>For automatic startup, add PlayKey under <strong>System Settings → General → Login Items</strong>.</p>
+</div>
+<div class="brew"><h3>Prefer Homebrew?</h3>
+<p>For a fresh install, use our <a href="https://github.com/Bayoujetta/homebrew-tap">third-party tap</a>. Skip the trust line on older versions without that command.</p>
+<pre><code>brew tap bayoujetta/tap
+brew trust --cask bayoujetta/tap/playkey
+brew install --cask bayoujetta/tap/playkey</code></pre>
+<a href="https://github.com/Bayoujetta/PlayKey/releases/tag/v1.0.0">Release notes and checksum ↗</a>
+</div>
+</section>
+<section class="faq">
+<h2>How it works</h2>
+<details open><summary>Why does Play sometimes control my browser?</summary><p>PlayKey watches for Apple Music opening. When a browser tab or another player already controls Play/Pause, macOS sends the key directly there. Close the tab or quit the player to let macOS open Music again.</p></details>
+<details><summary>Can I still open Apple Music myself?</summary><p>Choose Music first. In Spotify and None modes, PlayKey force-quits Music even when you open it manually or double-click an audio file. Selecting Music or None asks Spotify to quit. You can reopen Spotify manually in any mode.</p></details>
+<details><summary>How do I start Spotify playback?</summary><p>Install the Spotify desktop app, select Spotify, then press Play. Wait for Spotify to open and press Play again. Allow PlayKey to control Spotify if prompted. Spotify needs a playable queue. If Spotify is missing, Music closes and nothing opens.</p></details>
+<details><summary>How do I bring back a hidden menu bar icon?</summary><p>Open PlayKey again from Applications. Your saved mode stays active while the icon is hidden.</p></details>
+</section>
+</main>
+<footer><span>Based on <a href="https://github.com/tombonez/noTunes">noTunes</a> by Tom Taylor.</span><nav><a href="https://github.com/Bayoujetta/PlayKey/blob/main/LICENSE">MIT license</a><a href="https://github.com/Bayoujetta/PlayKey/issues">Report an issue ↗</a></nav></footer>
+<script>
+const messages = {
+  music: "Ask Spotify to quit when selected. Press Play with nothing active to open Apple Music.",
+  spotify: "Close Music when selected. Press Play to open Spotify, then again to start playback.",
+  none: document.querySelector("#explain").textContent
+};
+const selector = document.querySelector(".selector");
+const menu = document.querySelector("#menu");
+selector.hidden = false;
+selector.addEventListener("click", event => {
+  const choice = event.target.closest("button");
+  if (!choice) return;
+  const mode = choice.dataset.mode;
+  selector.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === choice));
+  menu.src = "assets/" + mode + ".png";
+  menu.alt = "PlayKey menu with " + choice.textContent + " selected";
+  document.querySelector("#explain").textContent = messages[mode];
+});
+</script>
+</body>
+</html>

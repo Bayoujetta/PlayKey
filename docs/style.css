@@ -1,0 +1,51 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f7f9fc;color:#102b51;font:17px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+header,main,footer{width:min(1100px,90%);margin:auto}
+header,footer,nav,.brand,.button{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:24px 0}
+header,footer,section{border-bottom:1px solid #d7e1ec}
+nav{gap:26px;font-size:15px;font-weight:600}
+a{color:#185ca7;text-underline-offset:4px}
+nav a,.brand,.button{text-decoration:none;color:inherit}
+nav a:hover,.brand:hover{text-decoration:underline}
+.brand{gap:7px;font-weight:750;font-size:24px;letter-spacing:-1px;margin-left:-5px}
+section{padding:68px 0}
+.hero,#install{display:grid;grid-template-columns:1.06fr 1fr;align-items:center;gap:7%}
+.eyebrow,.label{text-transform:uppercase;letter-spacing:1.6px;font-size:12px;font-weight:700;color:#245da2;margin:0}
+h1,h2,h3{line-height:1.06;letter-spacing:-.055em;margin:16px 0 22px}
+h1{font-size:clamp(50px,6.1vw,79px)}
+h2{font-size:42px}h3{font-size:26px;letter-spacing:-.035em}
+p{color:#405571;margin:12px 0}
+.lead{font-size:21px;max-width:450px;line-height:1.48}
+.button{margin-top:30px;width:fit-content;gap:10px;font-weight:600;padding:14px 24px;border-radius:14px;color:white;background:#154fa0;box-shadow:0 4px 8px #154fa01a}
+.button:hover{background:#0b397d}
+.meta{font-size:14px}
+.preview{background:#142f56;border-radius:32px;text-align:center;padding:28px 16px 22px;box-shadow:0 18px 40px -24px #142f5699}
+.label{color:#b6cceb}
+#menu{display:block;margin:0 auto;max-width:100%;height:auto}
+.selector{background:#0c2241;width:fit-content;margin:auto;border-radius:12px;padding:4px;white-space:nowrap}
+button{font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:10px 18px;border:none;border-radius:9px;background:none;color:#e8f1ff}
+button:hover{background:#204677}
+button[aria-pressed=true]{background:#fff;color:#142f56}
+:focus-visible{outline:3px solid #f99b45;outline-offset:3px}
+#explain{color:#e3edfb;font-size:16px;max-width:350px;min-height:4.65em;margin:19px auto 0}
+pre{font-size:clamp(12px,1.12vw,15px);line-height:1.9;background:#e7eef8;border-radius:15px;padding:16px;overflow:auto}
+.brew{min-width:0}.faq{display:grid;grid-template-columns:35% 1fr;gap:0 5%}
+.faq h2{grid-row:span 4;margin:8px 0}
+details{border-top:1px solid #d7e1ec;padding:15px 0}
+summary{font-weight:600;cursor:pointer}
+footer{border:none;font-size:14px;padding:30px 0 42px}
+@media(max-width:850px){
+.hero,#install,.faq{grid-template-columns:1fr;gap:26px}
+main,footer{max-width:590px}
+section{padding:40px 0}
+.faq{gap:0}.faq h2{margin-bottom:22px}
+footer{align-items:start;flex-direction:column;gap:12px}
+}
+@media(max-width:480px){
+header{padding:14px 0}nav{gap:14px}.brand{font-size:21px}
+button{padding:10px 12px;font-size:14px}.lead{font-size:18px}
+.meta{font-size:12px}h2{font-size:34px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+}
+#menu{mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(to bottom,transparent,#000 15%,#000 85%,transparent);mask-composite:intersect}
