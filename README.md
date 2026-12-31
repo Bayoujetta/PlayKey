@@ -8,7 +8,7 @@ Requires macOS 13 or later. Spotify mode uses the Spotify desktop app.
 
 ## Before you open PlayKey
 
-**Save any edits in Apple Music first.** The default mode is None. It force-quits Music when PlayKey starts. Quit noTunes and disable its login item before running PlayKey. Running both can prevent Music mode from working.
+**Save any edits in Apple Music first.** The default mode is None. It force-quits Music when PlayKey starts.
 
 ## Choose a mode
 
@@ -48,7 +48,7 @@ Use one installation method at a time. For a Homebrew installation, update with 
 
 - For automatic startup, add PlayKey under **System Settings → General → Login Items**.
 - **Hide Icon** keeps the current mode active. Open PlayKey again from Finder to restore the icon.
-- To uninstall a manual copy, quit PlayKey, remove it from Login Items, and move PlayKey.app to the Trash. You can then reopen noTunes if desired.
+- To uninstall a manual copy, quit PlayKey, remove it from Login Items, and move PlayKey.app to the Trash.
 
 ## Build from source
 
